@@ -67,6 +67,9 @@ Có 2 đường:
   cảnh low-poly mịn, ngày/đêm theo giờ thật, giao diện màn ngang. Lưu tiến độ trong trình duyệt (localStorage). Bảng xếp hạng hiện là kỷ lục trên máy.
   Mở trực tiếp file hoặc đưa lên bất kỳ host tĩnh nào (GitHub Pages, Netlify, Firebase Hosting).
   Gồm 2 màn: **màn hình chính** (camera lượn quanh hồ, nhạc nền, nút Chơi ngay / Cửa hàng / Xếp hạng / Sổ cá) và **màn câu cá** (chỉ có nút Home góc dưới trái; thẻ câu được cá cũng có nút Home).
+  **Chơi cùng bạn** (tối đa 3 người): màn hình chính → CHƠI CÙNG BẠN → nhập tên → Tạo phòng (nhận mã 5 ký tự, có nút sao chép link mời) hoặc nhập mã để Vào phòng.
+  Đủ 2–3 người thì chủ phòng bấm Bắt đầu. Hai bạn kia đứng trên 2 bè gỗ hai bên, có tên phía trên đầu, cần câu chuyển động theo đúng lúc họ quăng/chờ/kéo/câu được.
+  Góc phải có bảng xếp hạng ván. Ai câu đủ 5 con trước thì kết thúc ván, thắng theo tổng cân nặng. Kết nối bằng PeerJS (WebRTC, máy chủ phòng làm trọng tài), không cần backend riêng.
   Điều khiển: vuốt lên để quăng (chuột kéo lên, hoặc giữ/thả Space; mũi tên trái/phải để ngắm), chạm để giật khi phao chìm, giữ để thu dây.
 - **Menu FishingPOV → 6. Build WebGL**: build chính project Unity ra `Builds/WebGL` (cần module WebGL Build Support). Mở qua web server, ví dụ `python -m http.server`.
 
