@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "players",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "weekKey", "order": "ASCENDING" },
+        { "fieldPath": "weeklyCatches", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "speciesBests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "speciesId", "order": "ASCENDING" },
+        { "fieldPath": "weightG", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1,0 +1,10 @@
+rules_version = '2';
+// Client KHÔNG đọc/ghi Firestore trực tiếp. Mọi thứ đi qua Cloud Functions (dùng Admin SDK, bỏ qua rules).
+// Nhờ vậy người chơi không thể tự ghi điểm vào bảng xếp hạng.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "id": "carp",
+      "rarity": 0,
+      "minWeightG": 500,
+      "maxWeightG": 15000,
+      "meanWeightG": 2500,
+      "stdDevG": 1500,
+      "lengthFactor": 4.6,
+      "activeTime": 15
+    },
+    {
+      "id": "tilapia",
+      "rarity": 0,
+      "minWeightG": 200,
+      "maxWeightG": 3000,
+      "meanWeightG": 800,
+      "stdDevG": 400,
+      "lengthFactor": 4.4,
+      "activeTime": 15
+    },
+    {
+      "id": "catfish",
+      "rarity": 1,
+      "minWeightG": 500,
+      "maxWeightG": 10000,
+      "meanWeightG": 2000,
+      "stdDevG": 1200,
+      "lengthFactor": 4.9,
+      "activeTime": 12
+    },
+    {
+      "id": "snakehead",
+      "rarity": 1,
+      "minWeightG": 500,
+      "maxWeightG": 8000,
+      "meanWeightG": 1800,
+      "stdDevG": 1000,
+      "lengthFactor": 5.2,
+      "activeTime": 15
+    },
+    {
+      "id": "gold_carp",
+      "rarity": 2,
+      "minWeightG": 1000,
+      "maxWeightG": 20000,
+      "meanWeightG": 4000,
+      "stdDevG": 2500,
+      "lengthFactor": 4.6,
+      "activeTime": 5
+    },
+    {
+      "id": "pangasius",
+      "rarity": 0,
+      "minWeightG": 1000,
+      "maxWeightG": 30000,
+      "meanWeightG": 4000,
+      "stdDevG": 3000,
+      "lengthFactor": 4.8,
+      "activeTime": 15
+    },
+    {
+      "id": "giant_snakehead",
+      "rarity": 2,
+      "minWeightG": 1000,
+      "maxWeightG": 15000,
+      "meanWeightG": 4000,
+      "stdDevG": 2500,
+      "lengthFactor": 5.2,
+      "activeTime": 15
+    },
+    {
+      "id": "giant_catfish",
+      "rarity": 4,
+      "minWeightG": 20000,
+      "maxWeightG": 250000,
+      "meanWeightG": 60000,
+      "stdDevG": 35000,
+      "lengthFactor": 4.8,
+      "activeTime": 8
+    }
+  ],
+  "spots": [
+    {
+      "id": "lake",
+      "unlockLevel": 1,
+      "unlockTotalCatches": 0,
+      "minBiteWaitMs": 3000,
+      "fish": [
+        "carp",
+        "tilapia",
+        "catfish",
+        "snakehead",
+        "gold_carp"
+      ]
+    },
+    {
+      "id": "river",
+      "unlockLevel": 4,
+      "unlockTotalCatches": 30,
+      "minBiteWaitMs": 4000,
+      "fish": [
+        "pangasius",
+        "tilapia",
+        "catfish",
+        "giant_snakehead",
+        "giant_catfish"
+      ]
+    }
+  ],
+  "gear": [
+    {
+      "id": "rod_bamboo",
+      "slot": "rod",
+      "unlockLevel": 1,
+      "unlockTotalCatches": 0
+    },
+    {
+      "id": "rod_carbon",
+      "slot": "rod",
+      "unlockLevel": 3,
+      "unlockTotalCatches": 15
+    },
+    {
+      "id": "rod_pro",
+      "slot": "rod",
+      "unlockLevel": 8,
+      "unlockTotalCatches": 120
+    },
+    {
+      "id": "line_basic",
+      "slot": "line",
+      "unlockLevel": 1,
+      "unlockTotalCatches": 0
+    },
+    {
+      "id": "line_braid",
+      "slot": "line",
+      "unlockLevel": 2,
+      "unlockTotalCatches": 10
+    },
+    {
+      "id": "line_titan",
+      "slot": "line",
+      "unlockLevel": 7,
+      "unlockTotalCatches": 80
+    },
+    {
+      "id": "bait_bread",
+      "slot": "bait",
+      "unlockLevel": 1,
+      "unlockTotalCatches": 0,
+      "biteTimeMul": 1.0
+    },
+    {
+      "id": "bait_worm",
+      "slot": "bait",
+      "unlockLevel": 2,
+      "unlockTotalCatches": 5,
+      "biteTimeMul": 0.9
+    },
+    {
+      "id": "bait_corn",
+      "slot": "bait",
+      "unlockLevel": 3,
+      "unlockTotalCatches": 15,
+      "biteTimeMul": 0.85
+    },
+    {
+      "id": "bait_shrimp",
+      "slot": "bait",
+      "unlockLevel": 5,
+      "unlockTotalCatches": 40,
+      "biteTimeMul": 0.8
+    }
+  ]
+}
