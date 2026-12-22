@@ -821,6 +821,7 @@ const touchUI=matchMedia('(pointer:coarse)').matches;
 const ELC={},VALC={};const EL=id=>ELC[id]||(ELC[id]=document.getElementById(id));
 function T(id,v){v=String(v);if(VALC[id]!==v){VALC[id]=v;EL(id).textContent=v;}}
 function ST(id,k,v){v=String(v);const key=id+'.'+k;if(VALC[key]!==v){VALC[key]=v;EL(id).style[k]=v;}}
+let hintLast='',hintAt=0;const HINT_MS=2000;
 function hud(){const sp=eqSpot(),h=hourNow();
   T('lvl',prof.level);const need=xpFor(prof.level);ST('xpFill','width',(prof.xp/need*100)+'%');T('xpTxt',fmt(prof.xp)+'/'+fmt(need));
   T('coinTxt',fmt(prof.coins));T('catchTxt',fmt(prof.total)+' cá');T('spotTxt',sp.name);
@@ -830,7 +831,9 @@ function hud(){const sp=eqSpot(),h=hourNow();
   let hint='';if(S.state==='idle')hint=kbCharge!=null?`Lực quăng ${Math.round(chargeVal()*100)}% - thả Space`:(touchUI?'Vuốt lên để quăng cần':'Vuốt chuột lên (hoặc giữ Space) để quăng');
   else if(S.state==='waiting')hint=S.biting?'CHẠM NGAY!':'Phao chìm thì chạm để giật • Giữ để thu cần';
   else if(S.state==='fighting')hint=S.fight.lull?'Cá đang thả lỏng - thu dây nhanh!':'Giữ để thu dây - thả ra khi dây quá căng!';
-  T('hintTxt',hint);ST('hint','opacity',hint&&!win?1:0);
+  // Hướng dẫn chỉ hiện ~2 giây mỗi khi đổi nội dung (đổi bước chơi), rồi tự mờ đi
+  if(hint!==hintLast){hintLast=hint;hintAt=performance.now();}
+  T('hintTxt',hint);ST('hint','opacity',hint&&!win&&performance.now()-hintAt<HINT_MS?1:0);
   ST('bite','display',S.state==='waiting'&&S.biting?'block':'none');
   const f=S.fight,fv=S.state==='fighting';ST('fight','opacity',fv?1:0);
   if(fv){const t=clamp(f.tension,0,1);ST('needle','left',(5+t*900)+'px');const z=f.tension>=0.85?['Nguy hiểm','var(--red)']:f.tension>=0.6?['Căng','#d79a00']:['An toàn','var(--green)'];
