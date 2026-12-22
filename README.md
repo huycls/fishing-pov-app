@@ -66,6 +66,7 @@ Có 2 đường:
 - **`web/index.html`**: bản web viết tay bằng WebGL2, một file duy nhất, không cần Unity. Cùng dữ liệu cá/đồ nghề, cùng cơ chế kéo cá, hoàn hảo, chất lượng,
   cảnh low-poly mịn, ngày/đêm theo giờ thật, giao diện màn ngang. Lưu tiến độ trong trình duyệt (localStorage). Bảng xếp hạng hiện là kỷ lục trên máy.
   Mở trực tiếp file hoặc đưa lên bất kỳ host tĩnh nào (GitHub Pages, Netlify, Firebase Hosting).
+  Gồm 2 màn: **màn hình chính** (camera lượn quanh hồ, nhạc nền, nút Chơi ngay / Cửa hàng / Xếp hạng / Sổ cá) và **màn câu cá** (chỉ có nút Home góc dưới trái; thẻ câu được cá cũng có nút Home).
   Điều khiển: vuốt lên để quăng (chuột kéo lên, hoặc giữ/thả Space; mũi tên trái/phải để ngắm), chạm để giật khi phao chìm, giữ để thu dây.
 - **Menu FishingPOV → 6. Build WebGL**: build chính project Unity ra `Builds/WebGL` (cần module WebGL Build Support). Mở qua web server, ví dụ `python -m http.server`.
 
