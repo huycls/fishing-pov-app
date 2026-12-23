@@ -684,22 +684,24 @@ function sfx(kind,v=1){if(!prof.sound)return;const a=audio();if(!a)return;const 
 let mode='menu'; // 'menu' = màn hình chính, 'play' = màn câu cá
 let coop=false;  // đang chơi cùng bạn (phòng PeerJS)
 const midi=m=>440*Math.pow(2,(m-69)/12);
-const Music={g:null,timer:null,next:0,step:0,stopT:0,
-  want(){return mode==='menu'&&prof.sound;},
-  sync(){const a=AC;if(!a)return;if(this.want()){if(!this.timer)this.start();else{clearTimeout(this.stopT);this.fade(0.55);}}else if(this.timer){this.fade(0);clearTimeout(this.stopT);this.stopT=setTimeout(()=>{clearInterval(this.timer);this.timer=null;},2500);}},
-  start(){const a=AC;this.g=this.g||(()=>{const g=a.createGain();g.gain.value=0;const d=a.createDelay(1),fb=a.createGain(),wet=a.createGain();d.delayTime.value=0.36;fb.gain.value=0.32;wet.gain.value=0.35;
-      g.connect(a.destination);this.bus=a.createGain();this.bus.connect(g);this.bus.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(g);return g;})();
-    this.next=a.currentTime+0.15;this.step=0;this.timer=setInterval(()=>this.tick(),90);this.fade(0.55);},
-  fade(v){const t=AC.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(v,t,0.5);},
-  tick(){const a=AC;while(this.next<a.currentTime+0.35){this.play(this.next,this.step);this.next+=0.32;this.step++;}},
-  tone(t,f,type,vol,att,dur){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(this.bus);
-    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.start(t);o.stop(t+dur+0.05);},
-  play(t,s){const CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],ch=CH[Math.floor(s/16)%4],b=s%16;
-    if(b===0)ch.forEach(n=>this.tone(t,midi(n-12),'sine',0.045,1.2,5.2));            // nền hợp âm
-    if(b%8===0)this.tone(t,midi(ch[0]-24),'sine',0.09,0.02,1.6);                       // bass
-    const SC=[60,62,64,67,69,72,74,76,79],h=Math.sin(s*12.9898+Math.floor(s/64)*78.233)*43758.5453%1;
-    if(Math.abs(h)<(b%4===0?0.75:0.35)){const pick=SC.filter(n=>ch.some(c=>(n-c)%12===0)||rand()<0.4);const n=pick[Math.floor(Math.abs(h)*997)%pick.length];
-      this.tone(t,midi(n),'triangle',0.07,0.008,0.9);}}};
+// ---------- Âm thanh nền từ file: nhạc màn hình chính (audio/menu.mp3), tiếng dế ban đêm khi câu (audio/crickets.mp3) ----------
+// Phát bằng WebAudio, lặp liền mạch (tự cắt khoảng lặng ở 2 đầu file), to nhỏ dần khi bật/tắt.
+const Loops={files:{menu:'audio/menu.mp3',crickets:'audio/crickets.mp3'},raw:{},buf:{},live:{},
+  prefetch(){for(const[k,u]of Object.entries(this.files))fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){this.raw[k]=b;this.decode(k);}}).catch(()=>{});},
+  decode(k){const a=AC;if(!a||!this.raw[k]||this.buf[k]||this.raw[k]===1)return;const b=this.raw[k];this.raw[k]=1;
+    a.decodeAudioData(b).then(d=>{this.buf[k]=d;const L=this.live[k];if(L&&L.want>0)this.set(k,L.want);}).catch(()=>{});},
+  edges(d){const c=d.getChannelData(0),th=0.003;let s=0,e=c.length-1;while(s<c.length&&Math.abs(c[s])<th)s++;while(e>s&&Math.abs(c[e])<th)e--;return[s/d.sampleRate,(e+1)/d.sampleRate];},
+  // đặt âm lượng mong muốn cho 1 vòng lặp (0 = tắt dần rồi dừng)
+  set(k,vol){const a=AC;let L=this.live[k]||(this.live[k]={want:0,src:null,g:null,stopT:0});if(Math.abs(L.want-vol)<0.005&&(L.src||vol===0))return;L.want=vol;
+    if(!a)return;this.decode(k);const d=this.buf[k];if(!d)return;
+    if(vol>0&&!L.src){const g=a.createGain();g.gain.value=0;g.connect(a.destination);const s=a.createBufferSource();s.buffer=d;s.loop=true;
+      const[ls,le]=this.edges(d);s.loopStart=ls;s.loopEnd=le;s.connect(g);s.start(0,ls);L.src=s;L.g=g;}
+    if(!L.g)return;clearTimeout(L.stopT);L.g.gain.cancelScheduledValues(a.currentTime);L.g.gain.setTargetAtTime(vol,a.currentTime,vol>0?0.4:0.35);
+    if(vol===0){const s=L.src;L.stopT=setTimeout(()=>{try{s.stop();}catch(_){}if(L.src===s){L.src=null;L.g=null;}},2000);}}};
+Loops.prefetch();
+let nightLevel=0; // 0..1, cập nhật từ vòng vẽ theo giờ trong game
+const Music={sync(){if(!AC)return;Loops.set('menu',mode==='menu'&&prof.sound?0.55:0);
+  Loops.set('crickets',mode==='play'&&prof.sound?0.6*sm(0.45,0.85,nightLevel):0);}};
 const vibrate=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
 
 // ================================================================
@@ -1547,7 +1549,7 @@ const Celeb={parts:[],raf:0,
       src.connect(bp);bp.connect(g);if(pan){pan.pan.value=Math.random()*1.4-0.7;g.connect(pan);pan.connect(out);}else g.connect(out);src.start(at);}
   }};
 
-if(MOCK)Object.assign(window.__T,{Shadows,Fight,LOOT_SP,finishCatch,landBobber,hook,bossOfSeason,SP,openWin,rodLv});
+if(MOCK)Object.assign(window.__T,{Loops,get night(){return nightLevel},setTime(i){timeIdx=i},Shadows,Fight,LOOT_SP,finishCatch,landBobber,hook,bossOfSeason,SP,openWin,rodLv});
 
 // ================================================================
 // VÒNG LẶP VẼ
@@ -1565,7 +1567,7 @@ function frame(now){requestAnimationFrame(frame);if(!world)return;const raw=(now
   if(raw<0.5)adaptRes(raw);
   update(dt);
   const dpr=resScale,W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
-  const p=pose(),sk=sky(hourNow());const tgtYaw=p.yaw+(S.state==='idle'?(S.aimKb||0):S.aim)*0.15;camYaw=camYaw==null?tgtYaw:lerp(camYaw,tgtYaw,1-Math.exp(-3*dt));
+  const p=pose(),sk=sky(hourNow());nightLevel=Math.round(sk.night*20)/20;if(AC)Music.sync();const tgtYaw=p.yaw+(S.state==='idle'?(S.aimKb||0):S.aim)*0.15;camYaw=camYaw==null?tgtYaw:lerp(camYaw,tgtYaw,1-Math.exp(-3*dt));
   let eye,tgt;
   if(mode==='menu'){const a=time*0.035+0.6;eye=[CX+Math.sin(a)*62,13+Math.sin(time*0.11)*1.5,CZ-Math.cos(a)*44];tgt=[CX-Math.sin(a)*10,2.5,CZ+Math.cos(a)*10];} // camera lượn chậm quanh hồ
   else{const f=fwd(camYaw);eye=[p.eye[0]+Math.sin(time*0.7)*0.01,p.eye[1]+Math.sin(time*0.9)*0.015,p.eye[2]];tgt=add(add(eye,scl(f,10)),[0,-1.23,0]);}
