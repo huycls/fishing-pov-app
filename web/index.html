@@ -62,6 +62,52 @@ html,body{width:100%;height:100%;overflow:hidden;background:#10161c;font-family:
 .slot{position:absolute;left:40px;right:40px;height:104px;border:4px solid var(--cardB);border-radius:34px;background:var(--card)}
 .slot.empty{background:#c9a782}
 .btn.off{filter:grayscale(1) brightness(.85);pointer-events:none}
+/* Lò rèn */
+.fbox{position:absolute;border:4px solid var(--cardB);border-radius:30px;background:var(--card)}
+.gem{display:inline-block;width:34px;height:34px;vertical-align:-6px;margin-right:10px;border:4px solid var(--border);border-radius:8px;transform:rotate(45deg) scale(.8)}
+.pip{display:inline-block;width:42px;height:22px;margin-right:6px;border:3px solid var(--border);border-radius:8px;background:#c9a782}
+.pip.on{background:var(--orange)}
+.sw{position:absolute;width:92px;height:50px;border:4px solid var(--border);border-radius:30px;background:#9b8b7a;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:4px;width:36px;height:36px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--green)}.sw.on::after{left:44px}
+#fResult{position:absolute;left:300px;right:300px;top:230px;padding:26px 20px 30px;text-align:center;font-size:92px;line-height:1.15;opacity:0;pointer-events:none;background:rgba(29,37,45,.93);border:7px solid var(--border);border-radius:34px;white-space:normal}
+#fResult.ok{animation:fOk 1.4s ease-out both}#fResult.fail{animation:fFail 1.4s ease-out both}
+/* ===== Ăn mừng khi câu được cá: ngư dân hoạt hình bật nhảy, xoay người, tiếp đất dang tay ===== */
+#celeb{position:absolute;left:-340px;bottom:-30px;width:320px;height:470px;pointer-events:none}
+#celeb svg{position:absolute;left:0;bottom:0;width:320px;height:470px;overflow:visible}
+#celeb .body{transform-origin:160px 455px;transform-box:view-box}
+#celeb .armL{transform-origin:122px 232px;transform-box:view-box}
+#celeb .armR{transform-origin:198px 232px;transform-box:view-box}
+#celeb .legL{transform-origin:140px 345px;transform-box:view-box}
+#celeb .legR{transform-origin:180px 345px;transform-box:view-box}
+#celeb .shadow{transform-origin:160px 458px;transform-box:view-box}
+#celeb.go .body{animation:cJump 1.7s cubic-bezier(.3,.7,.4,1) both,cBob 1.2s 1.75s ease-in-out infinite}
+#celeb.go .armL{animation:cArmL 1.7s ease-out both}
+#celeb.go .armR{animation:cArmR 1.7s ease-out both}
+#celeb.go .legL{animation:cLegL 1.7s ease-out both}
+#celeb.go .legR{animation:cLegR 1.7s ease-out both}
+#celeb.go .shadow{animation:cShadow 1.7s ease-out both}
+#celeb.go .mouth{animation:cMouth 1.7s steps(1) both}
+@keyframes cJump{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.1,.86)}
+ 22%{transform:translateY(-90px) scale(.94,1.08)}34%{transform:translateY(-175px) scale(-1,1)}
+ 46%{transform:translateY(-150px) scale(1,1)}58%{transform:translateY(0) scale(1.14,.84)}68%{transform:translateY(-8px) scale(.97,1.04)}76%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes cBob{50%{transform:translateY(-6px) scale(1.01,.99)}}
+@keyframes cArmL{0%{transform:rotate(0)}12%{transform:rotate(25deg)}26%,48%{transform:rotate(165deg)}62%,100%{transform:rotate(62deg)}}
+@keyframes cArmR{0%{transform:rotate(0)}12%{transform:rotate(-25deg)}26%,48%{transform:rotate(-165deg)}62%,100%{transform:rotate(-62deg)}}
+@keyframes cLegL{0%,22%{transform:rotate(0)}34%{transform:rotate(-14deg)}58%,100%{transform:rotate(13deg)}}
+@keyframes cLegR{0%,22%{transform:rotate(0)}34%{transform:rotate(14deg)}58%,100%{transform:rotate(-13deg)}}
+@keyframes cShadow{0%,12%{transform:scale(1);opacity:.35}34%{transform:scale(.45);opacity:.15}58%{transform:scale(1.15);opacity:.4}76%,100%{transform:scale(1);opacity:.35}}
+@keyframes cMouth{0%{d:path("M146 170 Q160 178 174 170")}20%,100%{d:path("M144 166 Q160 196 176 166 Z")}}
+#celebTag{position:absolute;left:-330px;top:118px;width:300px;height:96px;transform:scale(0) rotate(-8deg);opacity:0}
+#celeb.go~#celebTag,#celebTag.go{animation:cTag .5s .95s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cTag{to{transform:scale(1) rotate(-6deg);opacity:1}}
+#confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+@keyframes fOk{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.15)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@keyframes fFail{0%{opacity:0;transform:translateX(0)}10%{opacity:1;transform:translateX(-24px)}20%{transform:translateX(20px)}30%{transform:translateX(-14px)}40%{transform:translateX(0)}80%{opacity:1}100%{opacity:0}}
+#fHammer{position:absolute;left:250px;top:150px;width:170px;height:170px;transform-origin:120px 140px;pointer-events:none;opacity:0}
+#fHammer.hit{animation:fHit .7s ease-in both}
+@keyframes fHit{0%{opacity:1;transform:rotate(-70deg)}55%{transform:rotate(-80deg)}75%{transform:rotate(10deg)}85%{transform:rotate(0)}100%{opacity:1;transform:rotate(0)}}
+#fSparks{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #rotate .ph{width:70px;height:120px;border:6px solid #fff;border-radius:14px;animation:rot 1.6s infinite}
 @keyframes rot{50%,100%{transform:rotate(-90deg)}}
 </style></head><body>
@@ -91,10 +137,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#10161c;font-family:
   <div class="chip" style="left:50%;margin-left:-300px;top:290px;width:600px;height:64px"></div>
   <div class="lbl out" id="menuSub" style="left:50%;margin-left:-300px;top:300px;width:600px;text-align:center;font-size:27px">Hồ làng</div>
   <div class="btn hit" id="bPlay" style="left:50%;margin-left:-280px;top:384px;width:560px;height:140px;border-radius:52px;--face:var(--orange);--lip:#b8661a"><div class="face" style="border-radius:46px"><span class="out" style="font-size:60px">CHƠI NGAY</span></div></div>
-  <div class="btn hit" id="bCoop" style="left:50%;margin-left:-240px;top:544px;width:480px;height:100px;--face:#9a52e6;--lip:#6a2fb0"><div class="face"><span class="out" style="font-size:36px">CHƠI CÙNG BẠN</span></div></div>
-  <div class="btn hit" id="bShop" style="left:50%;margin-left:-240px;top:662px;width:480px;height:100px;--face:var(--green);--lip:#467e22"><div class="face"><span class="out" style="font-size:36px">CỬA HÀNG</span></div></div>
-  <div class="btn hit" id="bLb" style="left:50%;margin-left:-240px;top:780px;width:480px;height:100px;--face:var(--blue);--lip:#16608d"><div class="face"><span class="out" style="font-size:36px">XẾP HẠNG</span></div></div>
-  <div class="btn hit" id="bDex" style="left:50%;margin-left:-240px;top:898px;width:480px;height:100px;--face:#B9A58C;--lip:#7d6a52"><div class="face"><span class="out" style="font-size:36px">SỔ CÁ</span></div></div>
+  <div class="btn hit" id="bCoop" style="left:50%;margin-left:-280px;top:542px;width:560px;height:96px;--face:#9a52e6;--lip:#6a2fb0"><div class="face"><span class="out" style="font-size:36px">CHƠI CÙNG BẠN</span></div></div>
+  <div class="btn hit" id="bShop" style="left:50%;margin-left:-280px;top:656px;width:272px;height:96px;--face:var(--green);--lip:#467e22"><div class="face"><span class="out" style="font-size:33px">CỬA HÀNG</span></div></div>
+  <div class="btn hit" id="bForge" style="left:50%;margin-left:8px;top:656px;width:272px;height:96px;--face:#d2522a;--lip:#8e3017"><div class="face"><span class="out" style="font-size:33px">LÒ RÈN</span></div></div>
+  <div class="btn hit" id="bLb" style="left:50%;margin-left:-280px;top:770px;width:272px;height:96px;--face:var(--blue);--lip:#16608d"><div class="face"><span class="out" style="font-size:33px">XẾP HẠNG</span></div></div>
+  <div class="btn hit" id="bDex" style="left:50%;margin-left:8px;top:770px;width:272px;height:96px;--face:#B9A58C;--lip:#7d6a52"><div class="face"><span class="out" style="font-size:33px">SỔ CÁ</span></div></div>
  <div class="btn hit" id="bFull" style="right:28px;top:292px;width:96px;height:96px;border-radius:32px;--face:var(--neutral);--lip:#34363b"><div class="face" style="border-radius:26px"><span class="out" style="font-size:40px">⛶</span></div></div>
  <div class="btn hit" id="bSound" style="right:136px;top:292px;width:96px;height:96px;border-radius:32px;--face:var(--neutral);--lip:#34363b"><div class="face" style="border-radius:26px"><span class="out" id="soundIco" style="font-size:38px">♪</span></div></div>
  </div>
@@ -146,6 +193,39 @@ html,body{width:100%;height:100%;overflow:hidden;background:#10161c;font-family:
    <div class="lbl" id="cLen" style="left:39px;top:400px;width:720px;text-align:center;font-size:31px;color:var(--tDim)"></div>
    <div class="lbl out" id="cQual" style="left:39px;top:446px;width:720px;text-align:center;font-size:33px"></div>
    <div class="lbl out" id="cBadges" style="left:39px;top:500px;width:720px;text-align:center;font-size:31px"></div>
+
+   <div id="celeb"><svg viewBox="0 0 320 470">
+    <ellipse class="shadow" cx="160" cy="458" rx="70" ry="10" fill="#000"/>
+    <g class="body">
+     <!-- chân -->
+     <g class="legL"><path d="M128 330 L126 418 L150 418 L152 330Z" fill="#6b4a32" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M118 412 L152 412 L154 440 Q132 446 110 440 Q108 420 118 412Z" fill="#3a2a20" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/></g>
+     <g class="legR"><path d="M168 330 L170 418 L194 418 L192 330Z" fill="#6b4a32" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M168 412 L202 412 Q212 420 210 440 Q188 446 166 440Z" fill="#3a2a20" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/></g>
+     <!-- tay trái (phía sau) -->
+     <g class="armL"><path d="M128 226 Q104 236 100 270 L96 300 L118 304 L124 272 Z" fill="#2f6fa8" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="106" cy="312" r="15" fill="#eeb48a" stroke="#26303A" stroke-width="6"/></g>
+     <!-- thân: áo xanh + áo gile câu cá nhiều túi -->
+     <path d="M118 222 Q160 205 202 222 L208 338 Q160 352 112 338Z" fill="#2f6fa8" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+     <path d="M122 226 L146 222 L150 336 L116 332Z M198 226 L174 222 L170 336 L204 332Z" fill="#8b9a46" stroke="#26303A" stroke-width="5" stroke-linejoin="round"/>
+     <rect x="124" y="262" width="20" height="18" rx="4" fill="#76843a" stroke="#26303A" stroke-width="4"/><rect x="176" y="262" width="20" height="18" rx="4" fill="#76843a" stroke="#26303A" stroke-width="4"/>
+     <rect x="124" y="296" width="20" height="16" rx="4" fill="#76843a" stroke="#26303A" stroke-width="4"/><rect x="176" y="296" width="20" height="16" rx="4" fill="#76843a" stroke="#26303A" stroke-width="4"/>
+     <path d="M112 330 Q160 344 208 330 L208 342 Q160 356 112 342Z" fill="#4a3424" stroke="#26303A" stroke-width="5"/>
+     <!-- đầu + mũ tai bèo -->
+     <rect x="148" y="190" width="24" height="22" fill="#e0a47a" stroke="#26303A" stroke-width="5"/>
+     <circle cx="160" cy="158" r="44" fill="#eeb48a" stroke="#26303A" stroke-width="6"/>
+     <circle cx="120" cy="162" r="9" fill="#eeb48a" stroke="#26303A" stroke-width="5"/><circle cx="200" cy="162" r="9" fill="#eeb48a" stroke="#26303A" stroke-width="5"/>
+     <path d="M139 147 Q146 140 153 147" fill="none" stroke="#26303A" stroke-width="5" stroke-linecap="round"/><path d="M167 147 Q174 140 181 147" fill="none" stroke="#26303A" stroke-width="5" stroke-linecap="round"/>
+     <circle cx="136" cy="164" r="7" fill="#ff9e8a" opacity=".7"/><circle cx="184" cy="164" r="7" fill="#ff9e8a" opacity=".7"/>
+     <path class="mouth" d="M144 166 Q160 196 176 166 Z" fill="#7a2a1e" stroke="#26303A" stroke-width="5" stroke-linejoin="round"/>
+     <path d="M104 128 Q160 112 216 128 Q222 138 208 140 Q160 130 112 140 Q98 138 104 128Z" fill="#e3ad3a" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+     <path d="M122 130 Q124 92 160 90 Q196 92 198 130 Q160 122 122 130Z" fill="#f2c14e" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+     <path d="M124 122 Q160 114 196 122" fill="none" stroke="#c98f2a" stroke-width="6"/>
+     <!-- tay phải (phía trước) -->
+     <g class="armR"><path d="M192 226 Q216 236 220 270 L224 300 L202 304 L196 272 Z" fill="#2f6fa8" stroke="#26303A" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="214" cy="312" r="15" fill="#eeb48a" stroke="#26303A" stroke-width="6"/></g>
+    </g></svg></div>
+   <div class="plank" id="celebTag" style="background:#62CC3A"><span class="out" style="font-size:44px">TUYỆT VỜI!</span></div>
    <svg id="cFish" class="abs" style="left:240px;top:570px" width="320" height="140" viewBox="0 0 320 140"></svg>
    <div class="chip" style="left:819px;top:139px;width:420px;height:108px"></div>
    <div class="lbl out" id="cXp" style="left:819px;top:160px;width:420px;text-align:center;font-size:42px;color:var(--blue)"></div>
@@ -154,6 +234,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#10161c;font-family:
    <div class="btn hit" id="bCatchHome" style="left:799px;top:549px;width:140px;height:140px;border-radius:44px;--face:var(--neutral);--lip:#34363b"><div class="face" style="border-radius:38px"><svg width="76" height="76" viewBox="0 0 64 64" style="position:relative"><path d="M8 31 L32 10 L56 31" fill="none" stroke="#2A1C12" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 30 V54 H48 V30" fill="#2A1C12" stroke="#2A1C12" stroke-width="10" stroke-linejoin="round"/><path d="M8 31 L32 10 L56 31" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 30 V53 H47 V30 L32 17Z" fill="#fff"/><rect x="27" y="36" width="10" height="17" rx="2" fill="#1F9BEB"/></svg></div></div>
    <div class="btn hit" id="bAgain" style="left:959px;top:549px;width:300px;height:140px;--face:var(--orange);--lip:#b8661a"><div class="face"><span class="out" style="font-size:44px">CÂU TIẾP</span></div></div>
   </div>
+  <canvas id="confetti"></canvas>
  </div>
 
  <!-- ====== CHƠI CÙNG BẠN: tạo / vào phòng, sảnh chờ ====== -->
@@ -193,6 +274,38 @@ html,body{width:100%;height:100%;overflow:hidden;background:#10161c;font-family:
    <div class="btn hit" id="bEndHome" style="left:60px;top:600px;width:140px;height:140px;border-radius:44px;--face:var(--neutral);--lip:#34363b"><div class="face" style="border-radius:38px"><span class="out" style="font-size:30px">RỜI</span></div></div>
    <div class="btn hit" id="bRematch" style="left:230px;top:600px;width:808px;height:140px;--face:var(--orange);--lip:#b8661a"><div class="face"><span class="out" style="font-size:50px">VÁN MỚI</span></div></div>
    <div class="lbl" id="endWait" style="left:230px;top:648px;width:808px;text-align:center;font-size:34px;color:var(--tDim);display:none">Chờ chủ phòng mở ván mới...</div>
+  </div>
+ </div>
+
+ <!-- ====== LÒ RÈN ====== -->
+ <div class="overlay" id="ovForge">
+  <div class="panel" style="left:50%;margin-left:-700px;top:110px;width:1400px;height:900px;background:#d9a77a"><div class="in" style="background:#f1d2ad"></div>
+   <div class="plank" style="left:15px;top:-55px;width:460px;height:104px;transform:rotate(-2deg);background:#8e3017"><span class="out" style="font-size:50px">Lò rèn</span></div>
+   <div class="btn hit" id="bForgeClose" style="right:-49px;top:-77px;width:104px;height:104px;border-radius:36px;--face:var(--neutral);--lip:#34363b"><div class="face" style="border-radius:30px"><span class="out" style="font-size:66px;line-height:1">×</span></div></div>
+   <div class="lbl" id="fSub" style="left:500px;top:-38px;font-size:30px"></div>
+   <div id="fTabs"></div>
+   <!-- trái: cần câu + chỉ số -->
+   <div class="fbox" style="left:26px;top:150px;width:640px;height:660px"></div>
+   <svg id="fRod" class="abs" style="left:46px;top:170px" width="600" height="150" viewBox="0 0 600 150"></svg>
+   <svg id="fHammer" viewBox="0 0 170 170"><rect x="104" y="40" width="22" height="120" rx="8" fill="#8a5a36" stroke="#26303A" stroke-width="6"/><rect x="60" y="14" width="110" height="56" rx="12" fill="#7c8691" stroke="#26303A" stroke-width="6"/><rect x="66" y="20" width="98" height="16" rx="6" fill="#aeb7c0"/></svg>
+   <div class="lbl" id="fName" style="left:26px;top:330px;width:640px;text-align:center;font-size:54px;color:var(--tDark)"></div>
+   <div class="abs" id="fPips" style="left:26px;top:408px;width:640px;text-align:center"></div>
+   <div class="abs" id="fStats" style="left:66px;top:470px;width:560px"></div>
+   <!-- phải: vật liệu, bùa, tỉ lệ, nút rèn -->
+   <div class="fbox" style="left:690px;top:150px;width:660px;height:660px"></div>
+   <div class="lbl" id="fNeedTitle" style="left:726px;top:172px;font-size:32px;color:var(--tDim)"></div>
+   <div class="abs" id="fNeeds" style="left:726px;top:226px;width:600px"></div>
+   <div class="abs hit" id="fCharmRow" style="left:716px;top:372px;width:608px;height:100px;border-radius:26px;background:rgba(98,204,58,.14);border:3px dashed #62CC3A">
+    <div class="lbl" style="left:22px;top:12px;font-size:32px;color:var(--tDark)"><span class="gem" style="background:#62CC3A"></span>Dùng bùa may mắn</div>
+    <div class="lbl" id="fCharmTxt" style="left:68px;top:56px;font-size:24px;color:var(--tDim)"></div>
+    <div class="sw" id="fCharmSw" style="right:24px;top:22px"></div></div>
+   <div class="lbl" style="left:726px;top:496px;font-size:30px;color:var(--tDim)">TỈ LỆ THÀNH CÔNG</div>
+   <div class="lbl out" id="fRate" style="right:76px;top:484px;font-size:52px">100%</div>
+   <div class="bar" style="left:726px;top:556px;width:588px;height:44px"><i id="fRateBar" style="width:100%;background:var(--green)"></i></div>
+   <div class="btn hit" id="bDoForge" style="left:726px;top:640px;width:588px;height:150px;--face:#d2522a;--lip:#8e3017"><div class="face"><span class="out" id="fBtnTxt" style="font-size:58px">RÈN</span></div></div>
+   <canvas id="fSparks"></canvas>
+   <div class="lbl out" id="fResult"></div>
+   <div class="lbl out" id="fMsg" style="left:0;right:0;bottom:16px;text-align:center;font-size:30px;color:var(--orange)"></div>
   </div>
  </div>
 
@@ -414,6 +527,21 @@ const BAITS=[G_('bait_bread','Bánh mì',1,0,1,0,{bite:1,rar:0}),G_('bait_worm',
 const SPOTS=[G_('lake','Hồ làng',1,0,1,0,{maxCast:22,wait:[3,10],fish:[['carp',40],['tilapia',50],['catfish',15],['snakehead',15],['gold_carp',3]],desc:'Cầu gỗ giữa thung lũng'}),
  G_('pier','Bến làng',2,1500,4,30,{maxCast:30,wait:[4,12],fish:[['pangasius',50],['tilapia',20],['catfish',20],['giant_snakehead',6],['giant_catfish',0.6]],desc:'Nước sâu cạnh làng gỗ, cá lớn'})];
 const ALL=[...RODS,...LINES,...BAITS,...SPOTS];const byId=id=>ALL.find(g=>g.id===id);
+// ---------- LÒ RÈN: vật liệu mua ở cửa hàng, nâng cấp cần +0 -> +10, cấp càng cao càng dễ thất bại ----------
+const MATS=[{id:'stone1',name:'Đá sắt',price:80,col:'#9aa4ae',desc:'Rèn cần lên +1 đến +4'},
+  {id:'stone2',name:'Đá bạc',price:300,col:'#cfe3f5',desc:'Rèn cần lên +5 đến +7'},
+  {id:'stone3',name:'Đá vàng',price:900,col:'#FFC21E',desc:'Rèn cần lên +8 đến +10'},
+  {id:'charm',name:'Bùa may mắn',price:250,col:'#62CC3A',desc:'Dùng kèm khi rèn: giảm 15% khả năng thất bại'}];
+const matById=id=>MATS.find(m=>m.id===id);
+const FORGE_MAX=10,CHARM_BONUS=15;
+// cấp đích -> [loại đá, số đá, % thất bại, phí xu]
+const FORGE=[null,['stone1',1,0,20],['stone1',1,5,40],['stone1',2,10,60],['stone1',2,20,80],['stone2',1,30,120],['stone2',2,40,160],['stone2',2,50,200],
+  ['stone3',1,60,280],['stone3',2,70,360],['stone3',3,80,450]];
+const rodLv=id=>(prof.forge&&prof.forge[id])||0;
+// chỉ số cần sau khi rèn: mỗi cấp +3% tầm quăng, +4% lực kéo, +2% giảm căng (tối đa 60%), +4% may mắn
+function forged(base,L){return Object.assign({},base,{lv:L,cast:+(base.cast*(1+0.03*L)).toFixed(2),power:+(base.power*(1+0.04*L)).toFixed(2),
+  flex:Math.min(0.6,+(base.flex+0.02*L).toFixed(2)),luck:+(base.luck+0.04*L).toFixed(2)});}
+const rodName=id=>{const L=rodLv(id);return byId(id).name+(L?' +'+L:'');};
 // ---------- 4 mùa: chọn ngẫu nhiên mỗi lần vào game (thử 1 mùa: thêm ?season=xuan|ha|thu|dong) ----------
 const SEASONS={
  xuan:{n:'Mùa xuân',far:'9fb4c8',mid:'7fae86',near:'7cc45a',tree:'4f9a4a',tree2:'f2a7c3',snow:0.55,haze:'cfe0ea',cloud:0.85,
@@ -433,12 +561,12 @@ const TIME_N={1:'Sáng sớm',2:'Ban ngày',4:'Chiều tối',8:'Ban đêm'};
 // ================================================================
 const KEY='caucathunglung.v1';
 const prof=(()=>{const d={level:1,xp:0,coins:0,total:0,stats:{},owned:['rod_bamboo','line_basic','bait_bread','lake'],
-  eq:{rod:'rod_bamboo',line:'line_basic',bait:'bait_bread',spot:'lake'},log:[],seen:[],sound:true};
+  eq:{rod:'rod_bamboo',line:'line_basic',bait:'bait_bread',spot:'lake'},log:[],seen:[],sound:true,items:{},forge:{}};
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){Object.assign(d,s);d.eq=Object.assign({rod:'rod_bamboo',line:'line_basic',bait:'bait_bread',spot:'lake'},s.eq||{});}}catch(e){}
   return d;})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prof));}catch(e){}}
 const xpFor=l=>Math.round(100*Math.pow(l,1.5));
-const eqRod=()=>byId(prof.eq.rod),eqLine=()=>byId(prof.eq.line),eqBait=()=>byId(prof.eq.bait),eqSpot=()=>byId(coop?'lake':prof.eq.spot);
+const eqRod=()=>forged(byId(prof.eq.rod),rodLv(prof.eq.rod)),eqLine=()=>byId(prof.eq.line),eqBait=()=>byId(prof.eq.bait),eqSpot=()=>byId(coop?'lake':prof.eq.spot);
 const canBuy=g=>prof.level>=g.lv&&prof.total>=g.catches;
 
 // ================================================================
@@ -703,7 +831,7 @@ function finishCatch(){const f=S.fish,sp=f.sp,perfect=S.fight.perfect,q=quality(
   prof.total++;prof.coins+=coins;prof.xp+=xp;let lv=0;while(prof.xp>=xpFor(prof.level)){prof.xp-=xpFor(prof.level);prof.level++;lv++;}
   prof.log.push({s:sp.id,g:f.g,mm:f.mm,q,p:perfect?1:0,t:Date.now(),spot:eqSpot().id});prof.log.sort((a,b)=>b.g-a.g);prof.log.length=Math.min(prof.log.length,100);
   save();S.state='result';showCatch(f,q,perfect,isNew,pb,xp,coins);
-  if(coop)Net.send({t:'catch',sp:sp.id,g:f.g,mm:f.mm});sfx('win');vibrate([40,40,80]);
+  if(coop)Net.send({t:'catch',sp:sp.id,g:f.g,mm:f.mm});vibrate([40,40,80]);
   if(lv){setTimeout(()=>{say('Lên cấp '+prof.level+'!');sfx('level');},700);}
   for(const g of ALL){if(!prof.owned.includes(g.id)&&!prof.seen.includes(g.id)&&canBuy(g)&&(g.lv>1||g.catches>0)){prof.seen.push(g.id);say('Mở khóa trong cửa hàng: '+g.name);}}save();}
 
@@ -757,7 +885,7 @@ function showCatch(f,q,perfect,isNew,pb,xp,coins){const sp=f.sp;
   $('cQual').innerHTML=`<span style="color:${QC[q]}">● ${QN[q]}</span>   •   Kiểu: ${BEH[sp.beh].n}`;
   $('cBadges').innerHTML=[perfect?'<span style="color:#1F9BEB">HOÀN HẢO</span>':'',isNew?'<span style="color:#62CC3A">LOÀI MỚI</span>':'',pb?'<span style="color:#FFA51E">KỶ LỤC MỚI</span>':''].filter(Boolean).join('   ');
   $('cXp').textContent='+'+fmt(xp)+' XP';$('cCoin').textContent='+'+fmt(coins)+' xu';$('cFish').innerHTML=fishSvg(sp.col);
-  $('ovCatch').classList.add('on');}
+  $('ovCatch').classList.add('on');setTimeout(()=>Celeb.play(),60);} // ăn mừng: nhân vật bật nhảy + pháo giấy + vỗ tay nhỏ
 $('bAgain').addEventListener('click',e=>{e.stopPropagation();toIdle();});
 // ---------- Chuyển màn: màn hình chính <-> màn câu cá ----------
 let firstPlay=true;
@@ -794,13 +922,15 @@ function gearStats(g){if(g.cast)return`Tầm quăng x${g.cast}  •  Lực kéo 
   return`${g.desc}  •  Quăng xa ${g.maxCast} m`;}
 function renderWin(){const W=$('wList');
   if(win==='shop'){$('wTitle').textContent='Cửa hàng';$('wSub').innerHTML=`<span class="out" style="color:var(--orange)">${fmt(prof.coins)} xu</span><span style="color:var(--tDim)">  •  Cấp ${prof.level}  •  ${fmt(prof.total)} cá</span>`;
-    $('wTabs').innerHTML=tabs(['Bãi câu','Cần','Dây','Mồi'],shopTab);const list=[SPOTS,RODS,LINES,BAITS][shopTab],slot=['spot','rod','line','bait'][shopTab];
+    $('wTabs').innerHTML=tabs(['Bãi câu','Cần','Dây','Mồi','Vật liệu'],shopTab);
+    if(shopTab===4){W.innerHTML=MATS.map(m=>card({name:m.name+`  <span style="font-size:26px;color:var(--tDim)">Đang có: ${(prof.items[m.id]||0)}</span>`,sub:m.desc,disc:m.col,discTxt:'',right:btnHtml('act',1062,26,250,100,prof.coins>=m.price?'var(--orange)':'var(--neutral)',prof.coins>=m.price?'#b8661a':'#34363b',fmt(m.price)+' xu',30).replace('class="btn hit act"',`class="btn hit act" data-mat="${m.id}"`)})).join('');return;}
+    const list=[SPOTS,RODS,LINES,BAITS][shopTab],slot=['spot','rod','line','bait'][shopTab];
     W.innerHTML=list.map(g=>{const own=prof.owned.includes(g.id),eq=prof.eq[slot]===g.id,ok=canBuy(g);let right;
       if(eq)right=`<div class="lbl out" style="right:30px;top:54px;width:250px;text-align:center;font-size:34px;color:var(--green)">Đang dùng</div>`;
       else if(own)right=btnHtml('act',1062,26,250,100,'var(--blue)','#16608d','Trang bị',30).replace('class="btn hit act"',`class="btn hit act" data-id="${g.id}"`);
       else if(ok)right=btnHtml('act',1062,26,250,100,'var(--orange)','#b8661a',fmt(g.price)+' xu',30).replace('class="btn hit act"',`class="btn hit act" data-id="${g.id}"`);
       else right=btnHtml('act',1062,26,250,100,'var(--neutral)','#34363b',`Cấp ${g.lv} • ${g.catches} cá`,24).replace('class="btn hit act"',`class="btn hit act" data-id="${g.id}"`);
-      return card({name:g.name,sub:gearStats(g),disc:['#B9A58C','#62CC3A','#1F9BEB'][g.tier-1],discTxt:g.tier,locked:!own&&!ok,right});}).join('');}
+      return card({name:RODS.includes(g)?rodName(g.id):g.name,sub:gearStats(RODS.includes(g)?forged(g,rodLv(g.id)):g),disc:['#B9A58C','#62CC3A','#1F9BEB'][g.tier-1],discTxt:g.tier,locked:!own&&!ok,right});}).join('');}
   else if(win==='dex'){$('wTitle').textContent='Sổ tay cá';const n=SPECIES.filter(s=>prof.stats[s.id]).length;
     $('wSub').innerHTML=`<span style="color:var(--tDark)">Đã câu ${n}/${SPECIES.length} loài</span><div class="bar" style="left:0;top:58px;width:1320px;height:46px"><i style="width:${n/SPECIES.length*100}%;background:var(--green)"></i></div>`;
     $('wTabs').innerHTML='';
@@ -818,7 +948,9 @@ function renderWin(){const W=$('wList');
       :`<div class="lbl" style="left:0;right:0;top:160px;text-align:center;font-size:34px;color:var(--tDim)">Chưa có cá nào. Ra cầu gỗ quăng cần thôi!</div>`;}}
 const q2c=q=>['#85624A','#5b8fc7','#d79a00','#8a5ce0'][q];
 $('wTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;e.stopPropagation();shopTab=+b.dataset.i;renderWin();});
-$('wList').addEventListener('click',e=>{const b=e.target.closest('.act');if(!b)return;e.stopPropagation();const g=byId(b.dataset.id),slot=SPOTS.includes(g)?'spot':RODS.includes(g)?'rod':LINES.includes(g)?'line':'bait';
+$('wList').addEventListener('click',e=>{const b=e.target.closest('.act');if(!b)return;e.stopPropagation();
+  if(b.dataset.mat){const m=matById(b.dataset.mat);if(prof.coins<m.price){$('wMsg').textContent='Không đủ xu';return;}
+    prof.coins-=m.price;prof.items[m.id]=(prof.items[m.id]||0)+1;save();$('wMsg').textContent='Đã mua 1 '+m.name;sfx('click');renderWin();return;}const g=byId(b.dataset.id),slot=SPOTS.includes(g)?'spot':RODS.includes(g)?'rod':LINES.includes(g)?'line':'bait';
   if(prof.owned.includes(g.id)){prof.eq[slot]=g.id;if(slot==='spot')toIdle();$('wMsg').textContent='Đã trang bị '+g.name;sfx('click');}
   else if(!canBuy(g)){$('wMsg').textContent=`Cần cấp ${g.lv} và ${g.catches} cá để mở khóa`;}
   else if(prof.coins<g.price){$('wMsg').textContent='Không đủ xu';}
@@ -1133,6 +1265,107 @@ addEventListener('beforeunload',()=>{try{leaveRoom();}catch(_){}});
 // Mở link mời ?room=MÃ -> tự mở bảng vào phòng
 {const m=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>{$('nameIn').value=prof.name||'';$('codeIn').value=m[1].toUpperCase();showEntry();roomMsg('Nhập tên rồi bấm VÀO PHÒNG');},400);}
 if(MOCK)window.__T={Net,S,createRoom,joinRoom,startGame,cast,hook,leaveRoom,fakeCatch:g=>{S.fish={sp:SP.carp,g,mm:400};S.fight={perfect:false,tension:0,dist:1};finishCatch();},get coop(){return coop;},get mode(){return mode;},remotes};
+
+// ================================================================
+// LÒ RÈN: dùng đá rèn (+ bùa may mắn nếu muốn) để nâng cần câu từ +0 lên +10.
+// Cấp càng cao càng dễ thất bại; thất bại chỉ mất vật liệu và phí, cần giữ nguyên cấp.
+// ================================================================
+const Forge={rod:null,charm:false,busy:false};
+const ROD_COL={rod_bamboo:['#c9a25a','#8a6a32'],rod_carbon:['#3a3f48','#1d2228'],rod_pro:['#2f6fa8','#c0392b']};
+function openForge(){Forge.rod=prof.owned.includes(prof.eq.rod)?prof.eq.rod:RODS.find(r=>prof.owned.includes(r.id)).id;Forge.charm=false;$('fMsg').textContent='';
+  $('ovForge').classList.add('on');renderForge();}
+function closeForge(){if(Forge.busy)return;$('ovForge').classList.remove('on');}
+function rodSvg(id,L){const[c1,c2]=ROD_COL[id]||['#555','#222'],glow=L>=8?'#FFC21E':L>=5?'#9fd3ff':L>=1?'#ffffff':'none',gw=L>=8?10:L>=5?7:4;
+  return`${glow!=='none'?`<path d="M30 112 L570 38" stroke="${glow}" stroke-width="${gw+18}" stroke-linecap="round" opacity="${0.18+L*0.03}"/>`:''}
+  <path d="M30 112 L570 38" stroke="#26303A" stroke-width="22" stroke-linecap="round"/><path d="M30 112 L570 38" stroke="${c1}" stroke-width="12" stroke-linecap="round"/>
+  <path d="M30 112 L150 96" stroke="#26303A" stroke-width="30" stroke-linecap="round"/><path d="M30 112 L150 96" stroke="#b98a5a" stroke-width="20" stroke-linecap="round"/>
+  ${[220,320,420,510].map(x=>`<circle cx="${x}" cy="${112-(x-30)*0.137}" r="9" fill="none" stroke="${c2}" stroke-width="5"/>`).join('')}
+  <circle cx="175" cy="120" r="24" fill="#c8ccd2" stroke="#26303A" stroke-width="6"/><circle cx="175" cy="120" r="8" fill="#7c8691"/>`;}
+function renderForge(){const id=Forge.rod,base=byId(id),L=rodLv(id),max=L>=FORGE_MAX;
+  $('fSub').innerHTML=`<span class="out" style="color:var(--orange)">${fmt(prof.coins)} xu</span>`;
+  // chọn cần (chỉ cần đã sở hữu)
+  const owned=RODS.filter(r=>prof.owned.includes(r.id)),tw=Math.min(340,(1306-14*(owned.length-1))/owned.length);
+  $('fTabs').innerHTML=owned.map((r,i)=>btnHtml('ftab',36+i*(tw+14),30,tw,96,r.id===id?'#d2522a':'var(--tabOff)',r.id===id?'#8e3017':'#916451',rodName(r.id),30,r.id!==id).replace('class="btn hit ftab"',`class="btn hit ftab" data-id="${r.id}"`)).join('');
+  $('fRod').innerHTML=rodSvg(id,L);$('fName').textContent=rodName(id);
+  $('fPips').innerHTML=Array.from({length:FORGE_MAX},(_,i)=>`<span class="pip ${i<L?'on':''}"></span>`).join('');
+  const cur=forged(base,L),nxt=forged(base,Math.min(FORGE_MAX,L+1)),row=(n,a,b,f)=>`<div style="position:relative;height:62px;font-size:31px;color:var(--tDark)"><span>${n}</span>
+    <span style="position:absolute;right:0;top:0">${f(a)}${max?'':` <span style="color:var(--tDim)">→</span> <span style="color:#3c9a1c">${f(b)}</span>`}</span></div>`;
+  $('fStats').innerHTML=row('Tầm quăng',cur.cast,nxt.cast,v=>'x'+v.toFixed(2))+row('Lực kéo',cur.power,nxt.power,v=>'x'+v.toFixed(2))+
+    row('Giảm căng dây',cur.flex,nxt.flex,v=>Math.round(v*100)+'%')+row('May mắn ra cá to',cur.luck,nxt.luck,v=>'+'+Math.round(v*100)+'%')+
+    `<div style="font-size:24px;color:var(--tDim);margin-top:8px">Mỗi cấp: +3% tầm quăng, +4% lực kéo, +2% giảm căng, +4% may mắn</div>`;
+  if(max){$('fNeedTitle').textContent='Đã đạt cấp tối đa +'+FORGE_MAX;$('fNeeds').innerHTML='';$('fCharmRow').style.display='none';
+    $('fRate').textContent='-';$('fRateBar').style.width='0%';$('fBtnTxt').textContent='TỐI ĐA';$('bDoForge').classList.add('off');return;}
+  const[mat,n,fail,fee]=FORGE[L+1],m=matById(mat),have=prof.items[mat]||0,charms=prof.items.charm||0;
+  if(Forge.charm&&!charms)Forge.charm=false;
+  $('fNeedTitle').textContent='Cần để rèn lên +'+(L+1);
+  const ok1=have>=n,ok2=prof.coins>=fee;
+  $('fNeeds').innerHTML=`<div style="height:62px;font-size:32px;color:var(--tDark)"><span class="gem" style="background:${m.col}"></span>${m.name} ×${n}
+    <span style="float:right;color:${ok1?'#3c9a1c':'#d2522a'}">có ${have}</span></div>
+    <div style="height:62px;font-size:32px;color:var(--tDark)"><span class="gem" style="background:var(--orange);border-radius:50%;transform:scale(.8)"></span>Phí rèn ${fmt(fee)} xu
+    <span style="float:right;color:${ok2?'#3c9a1c':'#d2522a'}">có ${fmt(prof.coins)}</span></div>`;
+  $('fCharmRow').style.display='block';$('fCharmSw').classList.toggle('on',Forge.charm);
+  $('fCharmTxt').textContent=charms?`Có ${charms} bùa • bớt ${CHARM_BONUS}% thất bại`:'Chưa có bùa • mua ở Cửa hàng';
+  const rate=100-Math.max(0,fail-(Forge.charm?CHARM_BONUS:0));$('fRate').textContent=rate+'%';
+  $('fRate').style.color=rate>=70?'var(--green)':rate>=40?'var(--yellow)':'var(--red)';$('fRateBar').style.width=rate+'%';
+  $('fRateBar').style.background=rate>=70?'var(--green)':rate>=40?'var(--yellow)':'var(--red)';
+  $('fBtnTxt').textContent='RÈN +'+(L+1);$('bDoForge').classList.toggle('off',!(ok1&&ok2));
+  if(!ok1)$('fMsg').textContent=`Thiếu ${m.name}: mua ở Cửa hàng → Vật liệu`;else if(!ok2)$('fMsg').textContent='Không đủ xu để trả phí rèn';else if($('fMsg').dataset.keep!=='1')$('fMsg').textContent='';}
+function doForge(){if(Forge.busy)return;const id=Forge.rod,L=rodLv(id);if(L>=FORGE_MAX)return;const[mat,n,fail,fee]=FORGE[L+1];
+  if((prof.items[mat]||0)<n||prof.coins<fee)return;const useCharm=Forge.charm&&(prof.items.charm||0)>0;
+  // trừ vật liệu + phí trước, rồi tung xúc xắc
+  prof.items[mat]-=n;prof.coins-=fee;if(useCharm)prof.items.charm--;
+  const failP=Math.max(0,fail-(useCharm?CHARM_BONUS:0)),success=rand()*100>=failP;
+  if(success){prof.forge[id]=L+1;}save();Forge.busy=true;Forge.charm=false;
+  const h=$('fHammer');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit');sfx('click');
+  setTimeout(()=>{sparks(success);sfx(success?'win':'snap');vibrate(success?[30,40,60]:150);
+    const r=$('fResult');r.className='lbl out';void r.offsetWidth;r.className='lbl out '+(success?'ok':'fail');
+    r.innerHTML=success?`<span style="color:var(--green)">THÀNH CÔNG!</span><br><span style="font-size:52px">${rodName(id)}</span>`:
+      `<span style="color:var(--red)">THẤT BẠI</span><br><span style="font-size:40px">Cần vẫn giữ +${L}. Mất ${n} ${matById(mat).name}${useCharm?' + 1 bùa':''}</span>`;
+    $('fMsg').dataset.keep='1';$('fMsg').textContent=success?`Rèn thành công lên +${L+1}!`:`Rèn +${L+1} thất bại (${failP}% thất bại)`;
+    renderForge();setTimeout(()=>{Forge.busy=false;$('fMsg').dataset.keep='';},1400);},500);}
+function sparks(ok){const cv=$('fSparks'),g=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;const ox=360,oy=230,P=[];
+  for(let i=0;i<(ok?90:40);i++){const a=-Math.PI/2+(rand()-0.5)*2.6,v=300+rand()*800;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0.5+rand()*0.6,c:ok?(rand()<0.5?'#FFD23F':'#FFA51E'):(rand()<0.5?'#7c8691':'#a0a8b0')});}
+  let last=performance.now();const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;g.clearRect(0,0,W,H);let alive=0;
+    for(const p of P){if((p.l-=dt)<=0)continue;alive++;p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-3,p.y-3,7,7);}
+    if(alive)requestAnimationFrame(step);else g.clearRect(0,0,W,H);};requestAnimationFrame(step);}
+$('bForge').addEventListener('click',e=>{e.stopPropagation();openForge();});
+$('bForgeClose').addEventListener('click',e=>{e.stopPropagation();closeForge();});
+$('bDoForge').addEventListener('click',e=>{e.stopPropagation();doForge();});
+$('fCharmRow').addEventListener('click',e=>{e.stopPropagation();if(!(prof.items.charm||0)){$('fMsg').textContent='Chưa có bùa may mắn: mua ở Cửa hàng → Vật liệu';return;}Forge.charm=!Forge.charm;renderForge();});
+$('fTabs').addEventListener('click',e=>{const b=e.target.closest('.ftab');if(!b||Forge.busy)return;e.stopPropagation();Forge.rod=b.dataset.id;Forge.charm=false;$('fMsg').textContent='';renderForge();});
+if(MOCK)Object.assign(window.__T,{prof,openForge,doForge,Forge,renderWin});
+
+// ===== Ăn mừng câu được cá: hoạt cảnh + pháo giấy + tiếng vỗ tay nhỏ (tạo bằng WebAudio) =====
+const Celeb={parts:[],raf:0,
+  audio(){return audio();}, // dùng chung bộ âm thanh của game
+  play(){const c=document.getElementById('celeb'),tag=document.getElementById('celebTag');
+    c.classList.remove('go');tag.classList.remove('go');void c.offsetWidth;c.classList.add('go');tag.classList.add('go');
+    setTimeout(()=>this.confetti(),950);if(prof.sound)this.sound();},
+  // pháo giấy bung ra từ chỗ nhân vật tiếp đất và từ đỉnh thẻ cá
+  confetti(){const cv=document.getElementById('confetti'),g=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;
+    const cel=document.getElementById('celeb').getBoundingClientRect(),ui=document.getElementById('ui').getBoundingClientRect(),s=ui.height/1080;
+    const ox=(cel.left+cel.width/2-ui.left)/s,oy=(cel.top+cel.height*0.45-ui.top)/s,cols=['#FFA51E','#62CC3A','#1F9BEB','#FFD23F','#FF5A1F','#f2a7c3','#ffffff'];
+    for(let i=0;i<140;i++){const a=-Math.PI/2+(Math.random()-0.5)*2.2,v=500+Math.random()*900,fromCard=i%3===0;
+      this.parts.push({x:fromCard?W/2+(Math.random()-0.5)*900:ox,y:fromCard?160:oy,vx:Math.cos(a)*v*(fromCard?0.6:1),vy:Math.sin(a)*v*(fromCard?0.5:1),
+        r:Math.random()*6.28,vr:(Math.random()-0.5)*14,w:10+Math.random()*12,h:6+Math.random()*8,c:cols[i%cols.length],life:2.6+Math.random()});}
+    cancelAnimationFrame(this.raf);let last=performance.now();
+    const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;g.clearRect(0,0,W,H);
+      this.parts=this.parts.filter(p=>(p.life-=dt)>0&&p.y<H+40);
+      for(const p of this.parts){p.vy+=1400*dt;p.vx*=1-1.6*dt;p.vy*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+        g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(p.r*1.7));g.globalAlpha=Math.min(1,p.life*1.5);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();}
+      if(this.parts.length)this.raf=requestAnimationFrame(step);};this.raf=requestAnimationFrame(step);},
+  // Tiếng vỗ tay nhỏ: nhiều tiếng "bốp" ngắn (nhiễu lọc dải) rải ngẫu nhiên, thưa dần rồi tắt
+  sound(){const a=this.audio();if(!a)return;const t=a.currentTime+0.95,out=a.createGain();out.gain.value=0.55;out.connect(a.destination);
+    const sr=a.sampleRate,clap=a.createBuffer(1,Math.floor(sr*0.06),sr),d=clap.getChannelData(0);
+    for(let i=0;i<d.length;i++){const k=i/sr;d[i]=(Math.random()*2-1)*Math.exp(-k*90)*(k<0.004?k/0.004:1);}
+    const dur=2.2,n=46;
+    for(let i=0;i<n;i++){const u=Math.random(),at=t+Math.pow(u,1.6)*dur,amp=0.5+Math.random()*0.5,fade=1-Math.min(1,(at-t)/dur)*0.85;
+      const src=a.createBufferSource();src.buffer=clap;src.playbackRate.value=0.85+Math.random()*0.35;
+      const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+Math.random()*1400;bp.Q.value=1.2;
+      const g=a.createGain();g.gain.value=amp*fade;const pan=a.createStereoPanner?a.createStereoPanner():null;
+      src.connect(bp);bp.connect(g);if(pan){pan.pan.value=Math.random()*1.4-0.7;g.connect(pan);pan.connect(out);}else g.connect(out);src.start(at);}
+  }};
+
 
 // ================================================================
 // VÒNG LẶP VẼ
