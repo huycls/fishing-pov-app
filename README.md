@@ -73,6 +73,9 @@ Có 2 đường:
   **Lò rèn** (màn hình chính): dùng đá rèn mua ở Cửa hàng → Vật liệu để nâng cần câu +0 → +10. Đá sắt (+1..+4), đá bạc (+5..+7), đá vàng (+8..+10), kèm phí xu.
   Tỉ lệ thất bại tăng dần 0% → 80%; bùa may mắn giảm 15%. Thất bại chỉ mất vật liệu và phí, cần giữ nguyên cấp. Mỗi cấp +3% tầm quăng, +4% lực kéo, +2% giảm căng, +4% may mắn.
   **Ăn mừng khi câu được cá**: ngư dân hoạt hình bật nhảy, xoay người, tiếp đất dang tay, có pháo giấy và tiếng vỗ tay nhỏ (âm thanh tạo bằng code).
+  **Bóng cá**: bóng cá bơi trên hồ (to = cá to, lấp lánh = cá hiếm); quăng gần bóng nào thì con đó bơi tới cắn. **Kéo cá có kỹ năng**: cá lao trái/phải thì giữ và kéo ngón tay (hoặc phím mũi tên) ngược hướng; cá lớn phóng khỏi mặt nước thì thả tay ra.
+  **Rương báu & đồ lạ**: thỉnh thoảng kéo lên rương gỗ/bạc/vàng (xu, đá rèn, bùa) hoặc đồ lạ (ủng, lon, chai có thư chứa mẹo).
+  **Cá trùm theo mùa**: Cá chép rồng (xuân), Cá lóc vua (hạ), Cá trê đỏ (thu), Cá hồi băng (đông); bóng phát sáng vàng vài phút xuất hiện một lần, cần rèn +5 trở lên.
   Điều khiển: vuốt lên để quăng (chuột kéo lên, hoặc giữ/thả Space; mũi tên trái/phải để ngắm), chạm để giật khi phao chìm, giữ để thu dây.
 - **Menu FishingPOV → 6. Build WebGL**: build chính project Unity ra `Builds/WebGL` (cần module WebGL Build Support). Mở qua web server, ví dụ `python -m http.server`.
 
