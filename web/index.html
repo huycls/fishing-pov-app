@@ -368,7 +368,7 @@ function noise3(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);
 const fbm3=(x,y,z)=>noise3(x,y,z)*0.6+noise3(x*2.1,y*2.1,z*2.1)*0.3+noise3(x*4.3,y*4.3,z*4.3)*0.1;
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const lerp=(a,b,t)=>a+(b-a)*t;
-const hex=h=>[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];
+const hex=h=>(h=String(h).replace('#',''),[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255]);
 const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const shade=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
@@ -1404,7 +1404,7 @@ function syncState(force){const st=S.state,o=POSES.lake.origin,c=S.castTo||[0,0,
   if(force||key!==Net.lastKey||time-Net.lastSend>(busy?0.15:1)){Net.lastKey=key;Net.lastSend=time;Net.send(m);}}
 
 // ---------- 2 người chơi kia: đứng trên 2 cánh cầu, cần câu ở 2 bên màn hình ----------
-const SLOTS=[{eye:[-2.5,1.9,5.5],yaw:-0.1,shirt:hex('e0532f'),hat:hex('f2c14e')},{eye:[2.5,1.9,5.5],yaw:0.1,shirt:hex('3faa4a'),hat:hex('7a4f2a')}];
+const SLOTS=[{sx:1,eye:[-2.5,1.9,5.5],yaw:-0.1,shirt:hex('e0532f'),hat:hex('f2c14e')},{sx:-1,eye:[2.5,1.9,5.5],yaw:0.1,shirt:hex('3faa4a'),hat:hex('7a4f2a')}];
 const remotes=new Map();
 function newRemote(p,i){ // eye y: bè thấp hơn cầu
 return{id:p.id,name:p.name,slot:SLOTS[i%2],tag:$('rn'+(i%2)),s:'idle',bt:0,tn:0,cx:0,cz:12,d:0,dS:0,castStart:-9,catchT:-9,fishCol:'#c99a4a',theta:0,bend:0.12,reel:0};}
@@ -1419,30 +1419,35 @@ function remoteBody(B,slot){const sk=SKIN,sh=slot.shirt,pants=hex('3a3f4a');
   B.lump([0,0.0,0.08],[0.13,0.15,0.13],10,14,0.04,2,7,(q,n,u)=>shade(sk,0.95+0.1*(1-u)),11,0,0.5);
   B.lump([0,0.1,0.08],[0.2,0.05,0.2],6,16,0.02,2,9,()=>slot.hat,11,0,0.6);B.lump([0,0.16,0.08],[0.12,0.08,0.12],6,12,0.02,2,11,()=>slot.hat,11,0,0.4);
   for(const x of[-0.05,0.15])B.tube([x,-0.92,0.16],[x,-1.48,0.14],0.075,0.065,10,pants,11);}
-function remoteBob(r,tipW){const o=add(r.slot.eye,[0,-2.0,0.75]),tgt=[o[0]+r.cx,0,o[2]+r.cz];
+function remoteBob(r,tipW){const o=r.o||add(r.slot.eye,[0,-2.0,0.75]),tgt=[o[0]+r.cx,0,o[2]+r.cz];
   if(time-r.catchT<2.6||r.s==='idle'||r.s==='result')return{p:add(tipW,[0.03*Math.sin(time*1.4),-0.5,0]),tgt};
   if(r.s==='casting'){const t=clamp((time-r.castStart-0.3)/0.9,0,1);if(t<=0)return{p:add(tipW,[0,-0.5,0]),tgt};const q=lerp3(tipW,tgt,t);q[1]=lerp(tipW[1],0,t)+Math.sin(t*Math.PI)*3.2;return{p:q,tgt};}
   if(r.s==='waiting'){let y=jsWave(tgt[0],tgt[2],time);if(r.bt)y-=0.22+Math.sin(time*30)*0.03;return{p:[tgt[0],y,tgt[2]],tgt};}
   r.dS=lerp(r.dS,r.d,0.15);const dir=nrm(sub(tgt,o)),side=[dir[2],0,-dir[0]],q=add(add(o,scl(dir,r.dS)),scl(side,Math.sin(time*3)*0.4*Math.min(1,r.dS/4)));q[1]=jsWave(q[0],q[2],time)-0.12;return{p:q,tgt};}
-function drawRemotes(WB,eye,dt,vp){
-  for(const r of remotes.values()){const sl=r.slot,y=sl.yaw,co=Math.cos(y),si=Math.sin(y),E=sl.eye;
-    // tư thế cần giống người thật: quăng vung cần, kéo cá cần cong theo lực căng, câu được thì giật cần lên
+// 2 bạn chơi cùng "đứng ngay bên cạnh": chỉ thấy đầu cần thò vào từ mép trái / phải màn hình, tên hiện gần đầu cần
+function drawRemotes(WB,eye,dt,vp,camW){const R=nrm([camW[0],0,camW[2]]),sc=innerHeight/1080,uiW=innerWidth/sc,p0=pose();
+  const dirW=n=>[camW[0]*n[0]+camW[4]*n[1]+camW[8]*n[2],camW[1]*n[0]+camW[5]*n[1]+camW[9]*n[2],camW[2]*n[0]+camW[6]*n[1]+camW[10]*n[2]];
+  for(const r of remotes.values()){const sx=r.slot.sx;
+    // tư thế cần: quăng vung cần, kéo cá cần cong theo lực căng, câu được thì giật cần lên thu dây (có con cá treo ở đầu dây)
     let th=0,bend=0.12;const ct=time-r.catchT;
-    if(ct<2.6){th=ct<0.5?lerp(-10,-40,ct/0.5):-40+ct*6;bend=0.35;}
+    if(ct<2.6){th=ct<0.4?lerp(0,-34,ct/0.4):lerp(-34,0,clamp((ct-1.6)/1,0,1));bend=ct<0.4?0.55:0.3;}
     else if(r.s==='casting'){const t=time-r.castStart;th=t<0.16?lerp(0,-38,t/0.16):t<0.34?lerp(-38,22,(t-0.16)/0.18):lerp(22,0,clamp((t-0.34)/0.4,0,1));bend=0.05;}
-    else if(r.s==='waiting')bend=r.bt?0.45:0.1;else if(r.s==='fighting'){th=-14;bend=0.2+r.tn*0.75;}
-    r.theta=lerp(r.theta,th,1-Math.exp(-12*dt));r.bend=lerp(r.bend,bend,1-Math.exp(-10*dt));r.reel+=(r.s==='fighting'?14:0)*dt;
-    WB.tf=p=>[E[0]-co*p[0]-si*p[2],E[1]+p[1],E[2]+si*p[0]-co*p[2]];WB.tfn=n=>[-co*n[0]-si*n[2],n[1],si*n[0]-co*n[2]];
-    remoteBody(WB,sl);const rig=buildRig(r.theta,r.bend,r.reel,WB,sl.shirt,[[0.22,-0.42,0.12],[-0.12,-0.42,0.12]]);const tipW=WB.tf(rig.tip);WB.tf=null;
-    const b=remoteBob(r,tipW);
-    if(ct<2.6){const f=add(tipW,[0,-0.55,0]);buildWorldDyn(tipW,f,false,0.9,eye,WB);
-      const sw=Math.sin(time*9)*0.4;WB.lump(add(f,[0,-0.12,0]),[0.07,0.2,0.05],8,12,0.05,2,5,()=>hex(r.fishCol),11,0,0.5);
-      WB.tube(add(f,[0,-0.3,0]),add(f,[sw*0.1,-0.42,0]),0.05,0.005,6,shade(hex(r.fishCol),0.8),11);}
+    else if(r.s==='waiting')bend=r.bt?0.45:0.1;else if(r.s==='fighting'){th=-10;bend=0.2+r.tn*0.75;}
+    r.theta=lerp(r.theta,th,1-Math.exp(-12*dt));r.bend=lerp(r.bend,bend,1-Math.exp(-10*dt));r.reel+=(r.s==='fighting'||ct<1.2?14:0)*dt;
+    // dựng cần trong hệ tọa độ camera, dịch ra ngoài mép màn hình (bên trái thì lật gương), đầu cần chĩa vào giữa
+    WB.tf=p=>xform(camW,[sx*(p[0]+1.3),p[1]-0.06,p[2]+0.12]);WB.tfn=n=>dirW([sx*n[0],n[1],n[2]]);
+    const rig=buildRig(r.theta+16,r.bend,r.reel,WB,r.slot.shirt,null,-1.15);const tipW=WB.tf(rig.tip);WB.tf=null;
+    r.o=add(p0.origin,scl(R,sx*2.6));const b=remoteBob(r,tipW);
+    if(ct<2.6){const pull=clamp(ct/0.7,0,1),f=add(tipW,[0,-0.55,0]),from=b.tgt?[b.tgt[0],0,b.tgt[2]]:f,fp=lerp3(from,f,pull*pull);
+      if(pull<1)fp[1]+=Math.sin(pull*Math.PI)*1.2;buildWorldDyn(tipW,fp,false,0.9,eye,WB);
+      const sw=Math.sin(time*9)*0.4,k=0.8+0.6*(1-pull);WB.lump(add(fp,[0,-0.12,0]),[0.07*k,0.2*k,0.05*k],8,12,0.05,2,5,()=>hex(r.fishCol),11,0,0.5);
+      WB.tube(add(fp,[0,-0.3*k,0]),add(fp,[sw*0.1,-0.42*k,0]),0.05*k,0.005,6,shade(hex(r.fishCol),0.8),11);}
     else buildWorldDyn(tipW,b.p,true,r.s==='fighting'?r.tn:0.75,eye,WB);
-    // tên phía trên đầu
-    const h=xform(vp,[E[0],E[1]+0.32,E[2]]),w=vp[3]*E[0]+vp[7]*(E[1]+0.32)+vp[11]*E[2]+vp[15],tag=r.tag;
-    if(w>0.1){const sc=innerHeight/1080,x=(h[0]/w*0.5+0.5)*innerWidth/sc,yy=(1-(h[1]/w*0.5+0.5))*innerHeight/sc;tag.style.display='block';tag.style.left=x+'px';tag.style.top=yy+'px';
-      tag.innerHTML=r.name+(r.s==='fighting'?' <span style="color:#FF5A1F">• đang kéo!</span>':'');}else tag.style.display='none';}}
+    // tên gần đầu cần, giữ trong màn hình và tránh các ô ở góc trên
+    const P=add(tipW,[0,0.2,0]),h=xform(vp,P),w=vp[3]*P[0]+vp[7]*P[1]+vp[11]*P[2]+vp[15],tag=r.tag;
+    if(w>0.1){let x=(h[0]/w*0.5+0.5)*uiW,yy=(1-(h[1]/w*0.5+0.5))*1080;x=clamp(x,150,uiW-150);yy=clamp(yy,330,760);
+      tag.style.display='block';tag.style.left=x+'px';tag.style.top=yy+'px';
+      tag.innerHTML=r.name+(ct<2.6?' <span style="color:#62CC3A">• câu được!</span>':r.s==='fighting'?' <span style="color:#FF5A1F">• đang kéo!</span>':'');}else tag.style.display='none';}}
 function hideNameTags(){$('rn0').style.display='none';$('rn1').style.display='none';}
 addEventListener('beforeunload',()=>{try{leaveRoom();}catch(_){}});
 // Mở link mời ?room=MÃ -> tự mở bảng vào phòng
@@ -1578,7 +1583,7 @@ function frame(now){requestAnimationFrame(frame);if(!world)return;const raw=(now
     if(rk!==rigKey){const rig=buildRig(S.theta,S.bend,S.reel,null,null,null,S.lean);rigVao.set(new Float32Array(rig.B.a));rigTip=rig.tip;rigKey=rk;}
     const tipW=xform(camW,rigTip);
     const bob=bobberPos(tipW);S.bob=bob;const tens=S.state==='fighting'?S.fight.tension:S.state==='waiting'?0.75:0.7;
-    const WB=buildWorldDyn(tipW,bob,true,tens,eye);Shadows.sparkles(WB);addLeapFish(WB,bob);if(coop)drawRemotes(WB,eye,dt,vp);dynVao.set(new Float32Array(WB.a));}
+    const WB=buildWorldDyn(tipW,bob,true,tens,eye);Shadows.sparkles(WB);addLeapFish(WB,bob);if(coop)drawRemotes(WB,eye,dt,vp,camW);dynVao.set(new Float32Array(WB.a));}
   else hideNameTags();
   gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.depthMask(false);gl.useProgram(pSky);setCommon(pSky,sk);gl.uniformMatrix4fv(U(pSky,'uInvVP'),false,inv(vp));gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
@@ -1586,14 +1591,12 @@ function frame(now){requestAnimationFrame(frame);if(!world)return;const raw=(now
   gl.useProgram(pSm);setCommon(pSm,sk);gl.uniformMatrix4fv(U(pSm,'uVP'),false,vp);gl.uniform1f(U(pSm,'uTime'),time);gl.uniform3fv(U(pSm,'uCam'),eye);
   const rip=RIP;for(let i=0;i<6;i++){const r=S.rips[i]||[0,0,-99,1];rip.set(r,i*4);}gl.uniform4fv(U(pSm,'uRip'),rip);
   gl.uniformMatrix4fv(U(pSm,'uM'),false,I4);gl.bindVertexArray(world.v);gl.drawArrays(gl.TRIANGLES,0,world.count);
-  if(coop&&mode==='play'&&wings){gl.bindVertexArray(wings.v);gl.drawArrays(gl.TRIANGLES,0,wings.count);} // 2 bè gỗ chỉ có khi chơi cùng bạn
   Shadows.draw(vp,sk,eye);gl.useProgram(pSm);
   if(mode==='play'){gl.bindVertexArray(dynVao.v);gl.drawArrays(gl.TRIANGLES,0,dynVao.count);
     gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U(pSm,'uM'),false,camW);gl.bindVertexArray(rigVao.v);gl.drawArrays(gl.TRIANGLES,0,rigVao.count);}
   hud();}
 setTimeout(()=>{try{$('loadFill').style.width='45%';
   setTimeout(()=>{try{applySeason();const B=buildSmooth();addPier(B);world=mkVao(false);world.set(new Float32Array(B.a));
-    {const WG=new Smooth();addDockWings(WG);wings=mkVao(false);wings.set(new Float32Array(WG.a));}
     Backdrop.init(SEASON_KEY,SEASON);
     $('loadFill').style.width='100%';setTimeout(()=>{$('load').style.display='none';},150);
     setMode('menu');runShot();}catch(err){$('loadTxt').textContent='Lỗi dựng cảnh: '+err.message;console.error(err);}},30);}catch(err){$('loadTxt').textContent='Lỗi: '+err.message;}},50);
