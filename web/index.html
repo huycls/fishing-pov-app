@@ -1250,34 +1250,65 @@ function addLeapFish(B,bob){const f=S.fight;if(!f||!(f.jump>0))return;const p=1-
     B.tri(dd,add(dd,[0.05,0.1,0]),add(dd,[-0.05,0.1,0]),up,up,up,wc,wc,wc,12,0);}}
 
 // ================================================================
-// CHƠI CÙNG BẠN (tối đa 3 người) - kết nối PeerJS, máy chủ phòng làm trọng tài
+// CHƠI CÙNG BẠN (tối đa 3 người) - kết nối qua máy chủ chuyển tiếp MQTT, máy chủ phòng làm trọng tài
 // Chủ phòng giữ danh sách người chơi, đếm cá, chốt người thắng. Mỗi máy tự câu cá của mình
 // rồi gửi trạng thái (quăng/chờ/kéo) + cá câu được để máy khác vẽ lại cần câu của bạn.
 // ================================================================
 const PEER_PREFIX='caucathunglung-',MAX_PLAYERS=3,WIN_COUNT=5;
-// ?mock=1: giả lập PeerJS giữa các tab cùng trình duyệt (để kiểm thử, không cần mạng)
-class MockConn{constructor(p,peer){this.p=p;this.peer=peer;this.h={};this.open=false;}
-  on(e,f){(this.h[e]=this.h[e]||[]).push(f);}emit(e,...a){if(e==='open')this.open=true;(this.h[e]||[]).forEach(f=>f(...a));}
-  send(d){this.p.ch.postMessage({k:'data',to:this.peer,from:this.p.id,d:JSON.parse(JSON.stringify(d))});}
-  close(){this.p.ch.postMessage({k:'close',to:this.peer,from:this.p.id});}}
-class MockPeer{constructor(id,opt){if(id&&typeof id==='object')id=undefined;this.id=id||('g'+Math.random().toString(36).slice(2,8));this.h={};this.conns={};
-  this.ch=new BroadcastChannel('mockpeer');this.ch.onmessage=e=>{const m=e.data;if(m.to!==this.id)return;let c=this.conns[m.from];
-    if(m.k==='connect'){c=new MockConn(this,m.from);this.conns[m.from]=c;this.emit('connection',c);this.ch.postMessage({k:'accept',to:m.from,from:this.id});setTimeout(()=>c.emit('open'),10);}
-    else if(m.k==='accept'){c&&c.emit('open');}else if(m.k==='data'){c&&c.emit('data',m.d);}
-    else if(m.k==='close'&&c){delete this.conns[m.from];c.emit('close');}};
-  setTimeout(()=>this.emit('open',this.id),30);}
-  on(e,f){(this.h[e]=this.h[e]||[]).push(f);}emit(e,...a){(this.h[e]||[]).forEach(f=>f(...a));}
-  connect(id){const c=new MockConn(this,id);this.conns[id]=c;this.ch.postMessage({k:'connect',to:id,from:this.id});return c;}
-  destroy(){Object.keys(this.conns).forEach(k=>this.ch.postMessage({k:'close',to:k,from:this.id}));setTimeout(()=>this.ch.close(),50);}reconnect(){}}
+// ---------- Kết nối: chuyển tiếp qua máy chủ MQTT công cộng (WebSocket bảo mật) ----------
+// Mọi máy chỉ kết nối RA ngoài tới máy chủ, không nối thẳng máy-máy -> chạy được trên Wi-Fi, 4G, mạng công ty.
+// Mỗi người có 1 "hộp thư" riêng (topic); tin gửi cho ai thì đăng vào hộp thư người đó.
+// ?mock=1: dùng máy chủ giả giữa các tab cùng trình duyệt (để kiểm thử, không cần mạng).
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const MQTT_LIBS=['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://unpkg.com/mqtt@5/dist/mqtt.min.js'];
+const TOPIC=id=>'caucathunglung/v1/'+id;
 const MOCK=/[?&]mock=1/.test(location.search);
-const PeerCtor=()=>MOCK?MockPeer:window.Peer;
-// Thư viện kết nối chỉ tải khi mở CHƠI CÙNG BẠN: chơi một mình không tải gì và không kết nối máy chủ nào
-let peerLoading=null;
-function loadPeer(){if(MOCK||window.Peer)return Promise.resolve(true);
-  return peerLoading||(peerLoading=new Promise(res=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-    sc.onload=()=>res(true);sc.onerror=()=>{peerLoading=null;res(false);};document.head.appendChild(sc);}));}
-
+const FakeMqtt={connect(){const subs=new Set(),h={},ch=new BroadcastChannel('fakemqtt');
+  const cl={on(e,f){(h[e]=h[e]||[]).push(f);return cl;},emit(e,...a){(h[e]||[]).forEach(f=>f(...a));},
+    subscribe(t,o,cb){subs.add(t);cb&&setTimeout(()=>cb(null),5);},publish(t,p){ch.postMessage({t,p});},end(){try{ch.close();}catch(_){}}};
+  ch.onmessage=e=>{if(subs.has(e.data.t))cl.emit('message',e.data.t,e.data.p);};setTimeout(()=>cl.emit('connect'),30);return cl;}};
+const mqttLib=()=>MOCK?FakeMqtt:window.mqtt;
+let relayLoading=null;
+function loadRelay(){if(mqttLib())return Promise.resolve(true);
+  const tryLib=i=>new Promise(res=>{if(i>=MQTT_LIBS.length)return res(false);const sc=document.createElement('script');sc.src=MQTT_LIBS[i];
+    sc.onload=()=>window.mqtt?res(true):tryLib(i+1).then(res);sc.onerror=()=>{sc.remove();tryLib(i+1).then(res);};document.head.appendChild(sc);});
+  return relayLoading||(relayLoading=tryLib(0).then(ok=>{if(!ok)relayLoading=null;return ok;}));}
+const loadPeer=loadRelay;
+class RelayConn{constructor(p,peer){this.p=p;this.peer=peer;this.h={};this.open=false;this.seen=Date.now();}
+  on(e,f){(this.h[e]=this.h[e]||[]).push(f);}emit(e,...a){if(e==='open')this.open=true;(this.h[e]||[]).forEach(f=>f(...a));}
+  send(d){this.p.pub(this.peer,{k:'data',d},d&&d.t==='st'?0:1);}
+  close(){this.p.pub(this.peer,{k:'close'});this.p.drop(this.peer,false);}}
+class RelayPeer{constructor(id){if(id&&typeof id==='object')id=undefined;this.id=id||('g'+Math.random().toString(36).slice(2,10));this.h={};this.conns={};this.client=null;this.dead=false;
+    this.hb=setInterval(()=>this.beat(),4000);this.broker(0);}
+  on(e,f){(this.h[e]=this.h[e]||[]).push(f);}emit(e,...a){(this.h[e]||[]).forEach(f=>f(...a));}
+  broker(i){if(this.dead)return;const lib=mqttLib();if(!lib){this.emit('error',{type:'no-lib'});return;}
+    let ok=false;const c=lib.connect(MOCK?'mock':BROKERS[i],{clientId:'ccl_'+this.id+'_'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:20});
+    // máy chủ này không vào được thì thử máy chủ dự phòng
+    const fail=setTimeout(()=>{if(ok)return;try{c.end(true);}catch(_){}if(i+1<BROKERS.length)this.broker(i+1);else this.emit('error',{type:'network'});},9000);
+    c.on('connect',()=>{if(this.dead){try{c.end(true);}catch(_){}return;}if(ok){c.subscribe(TOPIC(this.id),{qos:1});return;}ok=true;clearTimeout(fail);this.client=c;this.server=MOCK?'mock':BROKERS[i].split('/')[2].split(':')[0];
+      c.subscribe(TOPIC(this.id),{qos:1},err=>{if(err)this.emit('error',{type:'server-error'});else this.emit('open',this.id);});});
+    c.on('message',(t,p)=>{let m;try{m=JSON.parse(typeof p==='string'?p:new TextDecoder().decode(p));}catch(_){return;}this.recv(m);});
+    c.on('error',()=>{});}
+  pub(to,m,qos=1){if(!this.client||this.dead)return;m.from=this.id;try{this.client.publish(TOPIC(to),JSON.stringify(m),{qos});}catch(_){}}
+  recv(m){const f=m.from;if(!f||f===this.id)return;let c=this.conns[f];if(c)c.seen=Date.now();
+    if(m.k==='connect'){if(!c){c=new RelayConn(this,f);this.conns[f]=c;this.emit('connection',c);c.emit('open');}this.pub(f,{k:'accept'});}
+    else if(m.k==='accept'){if(c&&!c.open)c.emit('open');}
+    else if(m.k==='data'){if(c&&c.open)c.emit('data',m.d);}
+    else if(m.k==='close'){if(c)this.drop(f,true);}}
+  drop(f,emit){const c=this.conns[f];if(!c)return;delete this.conns[f];c.open=false;if(emit)c.emit('close');}
+  // nhịp tim: 4 giây gửi 1 lần; quá 20 giây không nghe thấy ai thì coi như người đó đã rời
+  beat(){const now=Date.now();for(const[f,c]of Object.entries(this.conns)){if(!c.open)continue;this.pub(f,{k:'ping'},0);if(now-c.seen>20000)this.drop(f,true);}}
+  connect(id){const c=new RelayConn(this,id);this.conns[id]=c;this.pub(id,{k:'connect'});let n=0;
+    const iv=setInterval(()=>{if(c.open||this.conns[id]!==c||this.dead){clearInterval(iv);return;}
+      if(++n>=4){clearInterval(iv);delete this.conns[id];this.emit('error',{type:'peer-unavailable'});return;}this.pub(id,{k:'connect'});},2000);
+    return c;}
+  destroy(){if(this.dead)return;for(const f of Object.keys(this.conns))this.pub(f,{k:'close'});this.dead=true;clearInterval(this.hb);const cl=this.client;setTimeout(()=>{try{cl&&cl.end(true);}catch(_){}},300);}
+  reconnect(){}}
+const PeerCtor=()=>mqttLib()?RelayPeer:null;
 const Net={role:null,code:'',peer:null,conns:new Map(),conn:null,myId:null,players:[],phase:'idle',board:[],boardVer:0,joinTimer:0,lastSend:0,lastKey:''};
+const ERRS={network:'Không vào được máy chủ phòng. Kiểm tra mạng (Wi-Fi/4G) rồi thử lại',
+  'server-error':'Máy chủ phòng đang bận, thử lại sau ít phút','no-lib':'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang'};
+const errText=t=>ERRS[t]||('Lỗi kết nối: '+(t||'không rõ'));
 const cleanName=n=>String(n||'').replace(/[<>&"]/g,'').trim().slice(0,12)||'Bạn câu';
 function roomMsg(t){$('roomMsg').textContent=t||'';}
 function mkCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(rand()*A.length)];return c;}
@@ -1289,10 +1320,10 @@ Net.send=function(m){if(this.role==='host')hostHandle('host',m);else if(this.con
 
 // ---------- Chủ phòng ----------
 async function createRoom(){const name=needName();if(!name)return;roomMsg('Đang chuẩn bị kết nối...');await loadPeer();if(!peerOk())return;netReset();Net.role='host';Net.code=mkCode();roomMsg('Đang tạo phòng...');
-  const P=PeerCtor(),peer=new P(PEER_PREFIX+Net.code,{debug:0});Net.peer=peer;
+  const P=PeerCtor(),peer=new P(PEER_PREFIX+Net.code);Net.peer=peer;
   peer.on('open',()=>{Net.myId='host';Net.players=[{id:'host',name}];Net.phase='lobby';roomMsg('');showLobby();});
   peer.on('connection',c=>{c.on('data',m=>hostRecv(c,m));c.on('close',()=>hostDrop(c.peer));c.on('error',()=>hostDrop(c.peer));});
-  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){createRoom();return;}roomMsg('Lỗi kết nối: '+((e&&e.type)||'không rõ'));});
+  peer.on('error',e=>{roomMsg(errText(e&&e.type));});
   peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});}
 function hostRecv(c,m){if(!m||typeof m!=='object')return;
   if(m.t==='hello'){
@@ -1323,11 +1354,11 @@ function endGame(trigId,why){Net.phase='ended';const rows=boardRows().sort((a,b)
 async function joinRoom(code){const name=needName();if(!name)return;roomMsg('Đang chuẩn bị kết nối...');await loadPeer();if(!peerOk())return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){roomMsg('Mã phòng gồm 5 ký tự');return;}
   netReset();Net.role='guest';Net.code=code;roomMsg('Đang vào phòng '+code+'...');
-  const P=PeerCtor(),peer=new P({debug:0});Net.peer=peer;
+  const P=PeerCtor(),peer=new P();Net.peer=peer;
   peer.on('open',id=>{Net.myId=id;const c=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});Net.conn=c;
     c.on('open',()=>c.send({t:'hello',name}));c.on('data',clientHandle);c.on('close',()=>{if(Net.role==='guest')lostHost();});});
-  peer.on('error',e=>{const t=e&&e.type;roomMsg(t==='peer-unavailable'?'Không tìm thấy phòng '+code+'. Kiểm tra lại mã nhé':'Lỗi kết nối: '+(t||'không rõ'));if(t==='peer-unavailable')netReset();});
-  Net.joinTimer=setTimeout(()=>{if(Net.role==='guest'&&Net.phase==='idle'){roomMsg('Không kết nối được tới phòng. Thử lại, hoặc cả hai cùng dùng Wi-Fi');netReset();}},12000);}
+  peer.on('error',e=>{const t=e&&e.type;roomMsg(t==='peer-unavailable'?'Không tìm thấy phòng '+code+'. Kiểm tra lại mã, và máy chủ phòng vẫn đang mở game nhé':errText(t));clearTimeout(Net.joinTimer);netReset();});
+  Net.joinTimer=setTimeout(()=>{if(Net.role==='guest'&&Net.phase==='idle'){roomMsg('Không kết nối được tới phòng. Kiểm tra mạng rồi thử lại');netReset();}},26000);}
 function lostHost(){if(!Net.role)return;const wasPlaying=coop;netReset();coop=false;
   $('ovEnd').classList.remove('on');say('Chủ phòng đã rời, phòng đóng lại');
   if(wasPlaying)setMode('menu');else{showEntry();roomMsg('Chủ phòng đã rời, phòng đóng lại');}}
